@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strum Machine</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">♪</span>
+        <div>
+          <h1>Strum Machine</h1>
+          <p class="tagline">See every up &amp; down strum while you practice</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Practice: pattern + transport -->
+      <section class="card hero-card">
+        <div class="pattern-block">
+          <div class="pattern-header">
+            <div>
+              <h2>Your pattern</h2>
+              <p class="section-desc">Click a cell to change strum · › toggles accent</p>
+            </div>
+            <div class="pattern-meta">
+              <label class="meta-field">
+                <span>Time</span>
+                <select id="timeSignature" class="select select-compact" aria-label="Time signature">
+                  <option value="4/4">4/4</option>
+                  <option value="3/4">3/4</option>
+                  <option value="6/8">6/8</option>
+                </select>
+              </label>
+              <label class="meta-field">
+                <span>Notes</span>
+                <select id="subdivision" class="select select-compact" aria-label="Subdivision">
+                  <option value="eighth">8ths</option>
+                  <option value="sixteenth">16ths</option>
+                </select>
+              </label>
+              <button type="button" class="btn-text" id="clearPatternBtn">Clear all</button>
+            </div>
+          </div>
+
+          <div class="transport-row" aria-live="polite">
+            <div class="transport-bar">
+              <button type="button" class="btn btn-play" id="playBtn" aria-label="Play">
+                <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button type="button" class="btn btn-stop" id="stopBtn" aria-label="Stop">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect fill="currentColor" x="6" y="6" width="12" height="12" rx="1"/></svg>
+              </button>
+            </div>
+            <div class="transport-meta">
+              <span class="transport-bpm-value" id="stickyBpm">90</span>
+              <span class="transport-bpm-label">BPM</span>
+              <span class="transport-status" id="stickyStatus">Ready</span>
+            </div>
+            <div class="transport-now">
+              <span class="now-label" id="nowLabel">Ready</span>
+              <span class="beat-display" id="beatDisplay">Press play to begin</span>
+            </div>
+            <div class="bar-progress" aria-hidden="true">
+              <div class="bar-progress-fill" id="barProgress"></div>
+            </div>
+          </div>
+
+          <div class="pattern-scroll">
+            <div class="beat-labels" id="beatLabels"></div>
+            <div class="pattern-grid" id="patternGrid" role="group" aria-label="Strumming pattern"></div>
+          </div>
+
+          <div class="legend">
+            <span class="legend-item"><i class="dot dot-down"></i>Down</span>
+            <span class="legend-item"><i class="dot dot-up"></i>Up</span>
+            <span class="legend-item"><i class="dot dot-accent"></i>Accented</span>
+            <span class="legend-item"><i class="dot dot-mute"></i>Muted</span>
+            <span class="legend-item"><i class="dot dot-rest"></i>Rest</span>
+            <span class="legend-hint">Click cell to change strum · › toggles accent · <span id="subdivLabel">8th notes</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tempo: full-width bar below practice -->
+      <section class="card tempo-bar">
+        <div class="tempo-bar-main">
+          <div class="tempo-bpm-block">
+            <p class="panel-label">Tempo</p>
+            <div class="bpm-display-row">
+              <button type="button" class="btn btn-sm" id="bpmDown" aria-label="Decrease BPM">−</button>
+              <output class="bpm-value" id="bpmValue">90</output>
+              <button type="button" class="btn btn-sm" id="bpmUp" aria-label="Increase BPM">+</button>
+            </div>
+            <input type="range" id="bpmSlider" min="40" max="220" value="90" aria-label="BPM slider">
+            <button type="button" class="btn-secondary btn-block" id="tapBtn">Tap tempo</button>
+          </div>
+
+          <div class="tempo-options">
+            <div class="field-row">
+              <label for="presetSelect">Preset</label>
+              <select id="presetSelect" class="select"></select>
+            </div>
+            <div class="field-row">
+              <label for="countInBars">Count-in</label>
+              <select id="countInBars" class="select">
+                <option value="0">None</option>
+                <option value="1">1 bar</option>
+                <option value="2" selected>2 bars</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sound + trainer side by side -->
+      <div class="settings-grid">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Sound</h2>
+              <p class="section-desc">Guitar &amp; click levels</p>
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="soundMode">Output</label>
+            <select id="soundMode" class="select">
+              <option value="guitar" selected>Guitar only</option>
+              <option value="both">Metronome + guitar</option>
+              <option value="clicks">Metronome only</option>
+            </select>
+          </div>
+          <div id="metronomeOptions" hidden>
+            <label class="checkbox-label metronome-accent">
+              <input type="checkbox" id="accentBeats" checked>
+              <span>Accent beat 1</span>
+            </label>
+            <div class="slider-field">
+              <label for="clickVolume">Click volume</label>
+              <input type="range" id="clickVolume" min="0" max="100" value="85">
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="guitarType">Guitar</label>
+            <select id="guitarType" class="select">
+              <option value="acoustic">Acoustic</option>
+              <option value="electric">Electric</option>
+            </select>
+          </div>
+          <div class="field-row chord-row">
+            <label for="chordSelect">Chord</label>
+            <select id="chordSelect" class="select"></select>
+            <button type="button" class="btn btn-sm btn-preview" id="previewChordBtn" aria-label="Preview chord">♪</button>
+          </div>
+          <div class="slider-field">
+            <label for="guitarVolume">Guitar volume</label>
+            <input type="range" id="guitarVolume" min="0" max="100" value="100">
+          </div>
+        </section>
+
+        <section class="card trainer-section">
+          <div class="card-header">
+            <div>
+              <h2>Speed trainer</h2>
+              <p class="section-desc">Gradually increase tempo</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="trainerEnabled">
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+          <div class="trainer-fields" id="trainerFields">
+            <div class="trainer-row">
+              <label for="trainerStart">Start at</label>
+              <input type="number" id="trainerStart" min="40" max="220" value="70">
+            </div>
+            <div class="trainer-row">
+              <label for="trainerTarget">Target</label>
+              <input type="number" id="trainerTarget" min="40" max="220" value="120">
+            </div>
+            <div class="trainer-row">
+              <label for="trainerStep">Every</label>
+              <div class="trainer-step-row">
+                <input type="number" id="trainerStep" min="1" max="20" value="2">
+                <span>bars</span>
+              </div>
+            </div>
+            <div class="trainer-row">
+              <label for="trainerIncrement">Increase</label>
+              <div class="trainer-step-row">
+                <input type="number" id="trainerIncrement" min="1" max="20" value="5">
+                <span>BPM</span>
+              </div>
+            </div>
+          </div>
+          <p class="trainer-status" id="trainerStatus">Trainer off</p>
+        </section>
+      </div>
+
+      <section class="card saved-section">
+        <div class="card-header">
+          <div>
+            <h2>Saved patterns</h2>
+            <p class="section-desc">Store patterns in your browser</p>
+          </div>
+          <div class="saved-actions">
+            <button type="button" class="btn-secondary" id="shareBtn">Share link</button>
+            <button type="button" class="btn-secondary btn-primary-soft" id="savePatternBtn">Save current</button>
+          </div>
+        </div>
+        <p class="share-toast" id="shareToast" hidden>Link copied to clipboard!</p>
+        <ul class="saved-list" id="savedList"></ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p><kbd>Space</kbd> play/pause · <kbd>↑</kbd><kbd>↓</kbd> change tempo</p>
+    </footer>
+  </div>
+
+  <script src="guitar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
